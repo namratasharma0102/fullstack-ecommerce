@@ -11,6 +11,7 @@ using backend;
 
 namespace backend.Controllers
 {
+
     [Route("api/[controller]")]
     [ApiController]
     [EnableCors("_myAllowSpecificOrigins")]
@@ -47,28 +48,39 @@ namespace backend.Controllers
         [HttpPost]
         public IActionResult Post(User newUser)
         {
-            bool added = _userRepository.Add(newUser);
-            if (!added)
-            {
-                return BadRequest("Failed to add user");
-            }
+            
+                bool added = _userRepository.Add(newUser);
 
-            return Ok();
+                if (!added)
+                {
+                    Console.WriteLine("Failed to add user: repository returned false");
+                    return BadRequest("Failed to add user");
+                }
+
+                return Ok(newUser); // return the created user
+           
         }
+
 
         [HttpPut("{userId}")]
-        public IActionResult Put(User updatedUser)
+        public IActionResult Put(int userId, [FromBody]  User updatedUser)
         {
-            bool updated = _userRepository.Update(updatedUser);
-            if (updated)
-            {
-                return Ok();
-            }
-            else
-            {
-                return NotFound();
-            }
+           
+                updatedUser.UserID = userId;
+                bool updated = _userRepository.Update(updatedUser);
+                if (updated)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return NotFound();
+                }
+            
+           
+
         }
+
 
         [HttpDelete("{userId}")]
         public IActionResult Delete(int userId)

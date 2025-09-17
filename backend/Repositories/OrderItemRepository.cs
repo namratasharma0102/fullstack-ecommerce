@@ -1,6 +1,6 @@
 ﻿using backend.Models;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace backend.Repositories
 {
@@ -12,12 +12,14 @@ namespace backend.Repositories
         public OrderItemRepository(IConfiguration configuration)
         {
             _configuration = configuration;
-            _connectionString = _configuration.GetConnectionString("UserAppCon");
+            _connectionString = _configuration.GetConnectionString("DefaultConnection")
+                                ?? throw new ArgumentNullException("Connection string not found");
+
         }
 
         public IEnumerable<OrderItem> GetAll()
         {
-            string query = @"SELECT OrderItemID, Quantity, OrderID, ProductSizeID FROM dbo.ORDER_ITEM";
+            string query = @"SELECT OrderItemID, Quantity, OrderID, ProductSizeID FROM dbo.[OrderItems]";
 
             DataTable table = new DataTable();
             SqlDataReader myReader;
@@ -48,7 +50,7 @@ namespace backend.Repositories
 
         public List<OrderItem> GetById(int orderId)
         {
-            string query = @"SELECT * FROM dbo.ORDER_ITEM WHERE OrderID = @OrderID";
+            string query = @"SELECT * FROM dbo.[OrderItems] WHERE OrderID = @OrderID";
 
             List<OrderItem> orderItems = new List<OrderItem>();
 
@@ -86,7 +88,7 @@ namespace backend.Repositories
 
         public bool Add(OrderItem orderItem)
         {
-            string query = @"INSERT INTO dbo.ORDER_ITEM 
+            string query = @"INSERT INTO dbo.[OrderItems] 
                              (Quantity, OrderID, ProductSizeID) 
                              VALUES (@Quantity, @OrderID, @ProductSizeID)";
 
@@ -113,7 +115,7 @@ namespace backend.Repositories
         }
         public bool Update(OrderItem orderItem)
         {
-            string query = @"UPDATE dbo.ORDER_ITEM
+            string query = @"UPDATE dbo.[OrderItems]
                              SET Quantity = @Quantity,
                              OrderID = @OrderID,
                              ProductSizeID = @ProductSizeID
@@ -136,7 +138,7 @@ namespace backend.Repositories
 
         public bool Delete(int orderItemId)
         {
-            string query = @"DELETE FROM dbo.ORDER_ITEM WHERE OrderItemID = @OrderItemID";
+            string query = @"DELETE FROM dbo.[OrderItems] WHERE OrderItemID = @OrderItemID";
 
             using (SqlConnection myCon = new SqlConnection(_connectionString))
             {

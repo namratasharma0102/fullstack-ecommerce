@@ -1,6 +1,9 @@
 ﻿using backend.Models;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace backend.Repositories
 {
@@ -12,131 +15,113 @@ namespace backend.Repositories
         public OrderRepository(IConfiguration configuration)
         {
             _configuration = configuration;
-            _connectionString = _configuration.GetConnectionString("UserAppCon");
+            _connectionString = _configuration.GetConnectionString("DefaultConnection")
+                                ?? throw new ArgumentNullException("Connection string not found");
         }
 
         public IEnumerable<Order> GetAll()
         {
-            string query = @"SELECT OrderID, OrderDateTime, TotalPrice, OrderStatus, UserID FROM dbo.[ORDER]";
+            string query = @"SELECT OrderID, DateTime, TotalPrice, Status, UserID FROM dbo.[Orders]";
+            var orders = new List<Order>();
 
-            DataTable table = new DataTable();
-            SqlDataReader myReader;
-            using (SqlConnection myCon = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                myCon.Open();
-                using (SqlCommand myCommand = new SqlCommand(query, myCon))
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    myReader = myCommand.ExecuteReader();
-                    table.Load(myReader);
-                    myReader.Close();
-                    myCon.Close();
+                    while (reader.Read())
+                    {
+                        orders.Add(new Order(
+                            reader.GetInt32(0),                          // OrderID
+                            reader.GetDateTime(1),                        // DateTime
+                            reader.GetDecimal(2),                         // TotalPrice
+                            (OrderStatus)reader.GetInt32(3),              // Status (enum as int)
+                            reader.GetInt32(4)                            // UserID
+                        ));
+                    }
                 }
             }
 
-            var orders = new List<Order>();
-            foreach (DataRow row in table.Rows)
-            {
-                OrderStatus orderStatus = (OrderStatus)Enum.Parse(typeof(OrderStatus), row["OrderStatus"].ToString());
-                orders.Add(new Order(
-                    (int)row["OrderID"],
-                    (DateTime)row["OrderDateTime"],
-                    (decimal)row["TotalPrice"],
-                    orderStatus,
-                    (int)row["UserID"]
-                ));
-            }
             return orders;
         }
 
         public List<Order> GetById(int userId)
         {
-            string query = @"SELECT OrderID, OrderDateTime, TotalPrice, OrderStatus, UserID FROM dbo.[ORDER] WHERE UserID = @UserID";
+            string query = @"SELECT OrderID, DateTime, TotalPrice, Status, UserID FROM dbo.[Orders] WHERE UserID = @UserID";
+            var orders = new List<Order>();
 
-            List<Order> orders = new List<Order>();
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                connection.Open();
-
-                using (SqlCommand command = new SqlCommand(query, connection))
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    command.Parameters.AddWithValue("@UserID", userId);
-
-                    SqlDataReader reader = command.ExecuteReader();
-
-                    while (reader.Read())
+                    cmd.Parameters.AddWithValue("@UserID", userId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        Order order = new Order(
-                            reader.GetInt32(0),
-                            reader.GetDateTime(1),
-                            reader.GetDecimal(2),
-                            Enum.Parse<OrderStatus>(reader.GetString(3)),
-                            reader.GetInt32(4)
-                        );
-
-                        orders.Add(order);
+                        while (reader.Read())
+                        {
+                            orders.Add(new Order(
+                                reader.GetInt32(0),
+                                reader.GetDateTime(1),
+                                reader.GetDecimal(2),
+                                (OrderStatus)reader.GetInt32(3),
+                                reader.GetInt32(4)
+                            ));
+                        }
                     }
-
-                    reader.Close();
                 }
-
-                connection.Close();
             }
 
             return orders;
         }
 
-
         public bool Add(Order order)
         {
-            string query = @"INSERT INTO dbo.ORDER 
-                     (OrderDateTime, TotalPrice, OrderStatus, UserID) 
-                     VALUES (@DateTime, @TotalPrice, @Status, @UserID)";
+            string query = @"INSERT INTO dbo.[Orders] 
+                             (DateTime, TotalPrice, Status, UserID) 
+                             VALUES (@DateTime, @TotalPrice, @Status, @UserID)";
 
-            try
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                using (SqlConnection myCon = new SqlConnection(_connectionString))
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    myCon.Open();
-                    using (SqlCommand myCommand = new SqlCommand(query, myCon))
-                    {
-                        order.DateTime = DateTime.Now;
+                    order.DateTime = DateTime.Now;
 
-                        myCommand.Parameters.AddWithValue("@DateTime", order.DateTime);
-                        myCommand.Parameters.AddWithValue("@TotalPrice", order.TotalPrice);
-                        myCommand.Parameters.AddWithValue("@Status", order.Status.ToString());
-                        myCommand.Parameters.AddWithValue("@UserID", order.UserID);
-                        myCommand.ExecuteNonQuery();
-                        myCon.Close();
-                    }
+                    cmd.Parameters.AddWithValue("@DateTime", order.DateTime);
+                    cmd.Parameters.AddWithValue("@TotalPrice", order.TotalPrice);
+                    cmd.Parameters.AddWithValue("@Status", (int)order.Status);  // enum -> int
+                    cmd.Parameters.AddWithValue("@UserID", order.UserID);
+
+                    cmd.ExecuteNonQuery();
                 }
-                return true;
             }
-            catch (Exception ex)
-            {
-                return false;
-            }
+
+            return true;
         }
 
         public bool Update(Order order)
         {
-            string query = @"UPDATE dbo.[ORDER] 
-                     SET OrderStatus = @OrderStatus,
-                     UserID = @UserID
-                     WHERE OrderID = @OrderID";
+            string query = @"UPDATE dbo.[Orders] 
+                             SET DateTime = @DateTime,
+                                 TotalPrice = @TotalPrice,
+                                 Status = @Status,
+                                 UserID = @UserID
+                             WHERE OrderID = @OrderID";
 
-            using (SqlConnection myCon = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                myCon.Open();
-                using (SqlCommand myCommand = new SqlCommand(query, myCon))
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    myCommand.Parameters.AddWithValue("@OrderID", order.OrderID);
-                    myCommand.Parameters.AddWithValue("@OrderStatus", order.Status.ToString());
-                    myCommand.Parameters.AddWithValue("@UserID", order.UserID);
+                    cmd.Parameters.AddWithValue("@OrderID", order.OrderID);
+                    cmd.Parameters.AddWithValue("@DateTime", order.DateTime);
+                    cmd.Parameters.AddWithValue("@TotalPrice", order.TotalPrice);
+                    cmd.Parameters.AddWithValue("@Status", (int)order.Status);
+                    cmd.Parameters.AddWithValue("@UserID", order.UserID);
 
-                    int rowsAffected = myCommand.ExecuteNonQuery();
-                    myCon.Close();
-
+                    int rowsAffected = cmd.ExecuteNonQuery();
                     return rowsAffected > 0;
                 }
             }
@@ -144,18 +129,15 @@ namespace backend.Repositories
 
         public bool Delete(int orderId)
         {
-            string query = @"DELETE FROM dbo.[ORDER] 
-                     WHERE OrderID = @OrderID";
+            string query = @"DELETE FROM dbo.[Orders] WHERE OrderID = @OrderID";
 
-            using (SqlConnection myCon = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                myCon.Open();
-                using (SqlCommand myCommand = new SqlCommand(query, myCon))
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    myCommand.Parameters.AddWithValue("@OrderID", orderId);
-                    int rowsAffected = myCommand.ExecuteNonQuery();
-                    myCon.Close();
-
+                    cmd.Parameters.AddWithValue("@OrderID", orderId);
+                    int rowsAffected = cmd.ExecuteNonQuery();
                     return rowsAffected > 0;
                 }
             }

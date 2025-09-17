@@ -1,70 +1,171 @@
-# Getting Started with Create React App
+# E-Commerce Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern React frontend application that integrates with an ASP.NET Core Web API backend for e-commerce functionality.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Authentication**: JWT-based login/register system
+- **Product Management**: View, add, edit, and delete products
+- **Product Size Management**: Manage product variations with different sizes
+- **Order Management**: Create, view, update, and delete orders
+- **Order Item Management**: Manage individual items within orders
+- **User Profile**: View and update user information
+- **Responsive Design**: Mobile-friendly UI with TailwindCSS
+- **State Management**: Redux Toolkit for global state management
+- **Protected Routes**: JWT-protected pages for authenticated users
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **React 18** - Frontend framework
+- **Redux Toolkit** - State management
+- **React Router DOM** - Client-side routing
+- **Axios** - HTTP client with JWT interceptor
+- **TailwindCSS** - Utility-first CSS framework
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Prerequisites
 
-### `npm test`
+- Node.js (v14 or higher)
+- npm or yarn
+- Running ASP.NET Core Web API backend
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Installation
 
-### `npm run build`
+1. Navigate to the frontend directory:
+   ```bash
+   cd frontend
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+3. Update the API base URL in `src/api/axiosConfig.js` to match your backend URL:
+   ```javascript
+   const BASE_URL = 'https://localhost:7000/api'; // Update this URL
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Running the Application
 
-### `npm run eject`
+1. Start the development server:
+   ```bash
+   npm start
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+2. Open your browser and navigate to `http://localhost:3000`
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project Structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```
+src/
+├── api/                    # API service files
+│   ├── axiosConfig.js     # Axios configuration with JWT interceptor
+│   ├── userApi.js         # User-related API calls
+│   ├── productApi.js      # Product-related API calls
+│   ├── productSizeApi.js  # Product size API calls
+│   ├── orderApi.js        # Order API calls
+│   └── orderItemApi.js    # Order item API calls
+├── components/            # Reusable components
+│   ├── auth/              # Authentication components
+│   ├── cards/             # Card components for displaying data
+│   ├── forms/             # Form components
+│   ├── layout/            # Layout components (Navbar, etc.)
+│   └── ProtectedRoute.js   # Route protection wrapper
+├── pages/                 # Page components
+│   ├── Authentication.js  # Login/Register page
+│   ├── Profile.js         # User profile page
+│   ├── Products.js        # Products listing and management
+│   ├── ProductSizes.js    # Product sizes management
+│   ├── Orders.js          # Orders management
+│   └── OrderItems.js      # Order items management
+├── store/                 # Redux store configuration
+│   ├── slices/            # Redux slices for different entities
+│   └── index.js           # Store configuration
+└── App.js                 # Main application component
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## API Integration
 
-## Learn More
+The frontend integrates with the following backend endpoints:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### User Management
+- `GET /api/User` - Get all users (JWT required)
+- `POST /api/User` - Register new user
+- `GET /api/User/{userId}` - Get user details
+- `PUT /api/User/{userId}` - Update user details
+- `DELETE /api/User/{userId}` - Delete user
+- `POST /api/User/login` - Login and get JWT token
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Products
+- `GET /api/Product` - Get all products
+- `POST /api/Product` - Add new product (JWT required)
+- `GET /api/Product/{productId}` - Get product by ID
+- `PUT /api/Product/{productId}` - Update product (JWT required)
+- `DELETE /api/Product/{productId}` - Delete product (JWT required)
 
-### Code Splitting
+### Product Sizes
+- `GET /api/ProductSize` - Get all product sizes
+- `POST /api/ProductSize` - Add product size (JWT required)
+- `GET /api/ProductSize/{productId}` - Get sizes for a product
+- `GET /api/ProductSize/{id}/size` - Get single size
+- `PUT /api/ProductSize/{productSizeId}` - Update size (JWT required)
+- `DELETE /api/ProductSize/{productSizeId}` - Delete size (JWT required)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Orders
+- `GET /api/Order` - Get all orders
+- `POST /api/Order` - Create order (JWT required)
+- `GET /api/Order/{userId}` - Get orders of logged-in user (JWT required)
+- `PUT /api/Order/{orderId}` - Update order (JWT required)
+- `DELETE /api/Order/{orderId}` - Delete order (JWT required)
 
-### Analyzing the Bundle Size
+### Order Items
+- `GET /api/OrderItem` - Get all order items
+- `POST /api/OrderItem` - Add order item (JWT required)
+- `GET /api/OrderItem/{orderId}` - Get order items for order
+- `PUT /api/OrderItem/{orderItemId}` - Update order item (JWT required)
+- `DELETE /api/OrderItem/{orderItemId}` - Delete order item (JWT required)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Authentication
 
-### Making a Progressive Web App
+The application uses JWT tokens for authentication:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+1. **Login**: Users can log in with email and password
+2. **Registration**: New users can create accounts
+3. **Token Storage**: JWT tokens are stored in localStorage
+4. **Auto-attachment**: Axios interceptor automatically adds JWT token to protected requests
+5. **Auto-logout**: 401 responses automatically clear tokens and redirect to login
 
-### Advanced Configuration
+## Protected Routes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+The following routes require authentication:
+- `/profile` - User profile management
+- `/admin` - Admin panel
+- `/account` - Account settings
 
-### Deployment
+## Error Handling
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+- Global error handling for API calls
+- User-friendly error messages
+- Automatic token refresh handling
+- Form validation with real-time feedback
 
-### `npm run build` fails to minify
+## Responsive Design
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The application is fully responsive and works on:
+- Desktop computers
+- Tablets
+- Mobile phones
+
+## Development
+
+To contribute to this project:
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.

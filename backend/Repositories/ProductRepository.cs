@@ -1,6 +1,6 @@
 ﻿using backend.Models;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace backend.Repositories
 {
@@ -12,12 +12,14 @@ namespace backend.Repositories
         public ProductRepository(IConfiguration configuration)
         {
             _configuration = configuration;
-            _connectionString = _configuration.GetConnectionString("UserAppCon");
+            _connectionString = _configuration.GetConnectionString("DefaultConnection")
+                                ?? throw new ArgumentNullException("Connection string not found");
+
         }
 
         public IEnumerable<Product> GetAll()    
         {
-            string query = @"SELECT ProductID, Name, Brand, Description, ImageURL FROM dbo.PRODUCT";
+            string query = @"SELECT ProductID, Name, Brand, Description, ImageURL FROM dbo.[Products]";
 
             DataTable table = new DataTable();
             SqlDataReader myReader;
@@ -49,7 +51,7 @@ namespace backend.Repositories
 
         public Product GetById(int productId)
         {
-            string query = @"SELECT ProductID, Name, Brand, Description, ImageURL FROM dbo.PRODUCT WHERE ProductID = @ProductID";
+            string query = @"SELECT ProductID, Name, Brand, Description, ImageURL FROM dbo.[Products] WHERE ProductID = @ProductID";
 
             Product product = null;
 
@@ -85,7 +87,7 @@ namespace backend.Repositories
 
         public bool Add(Product product)
         {
-            string query = @"INSERT INTO dbo.PRODUCT 
+            string query = @"INSERT INTO dbo.[Products]
                              (Name, Brand, Description, ImageURL) 
                              VALUES (@Name, @Brand, @Description, @ImageURL)";
 
@@ -113,7 +115,7 @@ namespace backend.Repositories
         }
         public bool Update(Product product)
         {
-            string query = @"UPDATE dbo.[PRODUCT] 
+            string query = @"UPDATE dbo.[Products] 
                              SET Name = @Name,
                              Brand = @Brand,
                              Description = @Description,
@@ -142,7 +144,7 @@ namespace backend.Repositories
 
         public bool Delete(int productId)
         {
-            string query = @"DELETE FROM dbo.PRODUCT 
+            string query = @"DELETE FROM dbo.[Products] 
                      WHERE ProductID = @ProductID";
 
             using (SqlConnection myCon = new SqlConnection(_connectionString))

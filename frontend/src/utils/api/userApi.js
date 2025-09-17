@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { variables } from './variables.js';
-import jwtDecode from 'jwt-decode';
+import { jwtDecode } from 'jwt-decode';
+
 
 const API_URL = variables.USER_API
 

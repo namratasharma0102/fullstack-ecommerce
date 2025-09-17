@@ -1,30 +1,40 @@
 import React, { useState } from 'react';
-import Register from "../components/auth/RegisterForm";
-import Login from "../components/auth/LoginForm";
+import { useSelector } from 'react-redux';
+import { Navigate } from 'react-router-dom';
+import LoginForm from '../components/auth/LoginForm';
+import RegisterForm from '../components/auth/RegisterForm';
 
-function Authentication() {
-  const [activeTab, setActiveTab] = useState('login');
+const Authentication = () => {
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const [isLogin, setIsLogin] = useState(true);
+
+  // Redirect if already authenticated
+  if (isAuthenticated) {
+    return <Navigate to="/profile" replace />;
+  }
 
   return (
-    <div className='auth container'>
-      <div className='auth-container'>
-        {activeTab === 'login' && <Login />}
-        {activeTab === 'signup' && <Register />}
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        <h1 className="text-center text-3xl font-extrabold text-gray-900">
+          {isLogin ? 'Sign in to your account' : 'Create your account'}
+        </h1>
+        <p className="mt-2 text-center text-sm text-gray-600">
+          {isLogin ? "Don't have an account? " : "Already have an account? "}
+          <button
+            onClick={() => setIsLogin(!isLogin)}
+            className="font-medium text-blue-600 hover:text-blue-500"
+          >
+            {isLogin ? 'Sign up' : 'Sign in'}
+          </button>
+        </p>
       </div>
-      <div>
-        <a
-          className={`tab ${activeTab === 'login' ? 'active' : ''}`}
-          onClick={() => setActiveTab('login')}>
-          Already a member?
-        </a>
-        <a
-          className={`tab ${activeTab === 'signup' ? 'active' : ''}`}
-          onClick={() => setActiveTab('signup')}>
-          Not a member yet?
-        </a>
+
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        {isLogin ? <LoginForm /> : <RegisterForm />}
       </div>
     </div>
   );
-}
+};
 
 export default Authentication;

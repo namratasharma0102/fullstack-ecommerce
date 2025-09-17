@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace backend.Repositories
 {
@@ -14,12 +14,15 @@ namespace backend.Repositories
         public UserRepository(IConfiguration configuration)
         {
             _configuration = configuration;
-            _connectionString = _configuration.GetConnectionString("UserAppCon");
+            _connectionString = _configuration.GetConnectionString("DefaultConnection")
+                                ?? throw new ArgumentNullException("Connection string not found");
         }
+
+
 
         public IEnumerable<User> GetAll()
         {
-            string query = @"SELECT UserID, FirstName, LastName, Email, Phone, Password, Address, City, PostalCode FROM dbo.[USER]";
+            string query = @"SELECT UserID, FirstName, LastName, Email, Phone, Password, Address, City, PostalCode FROM dbo.[Users]";
 
             DataTable table = new DataTable();
             SqlDataReader myReader;
@@ -55,7 +58,7 @@ namespace backend.Repositories
 
         public User GetById(int userId)
         {
-            string query = @"SELECT UserID, FirstName, LastName, Email, Phone, Password, Address, City, PostalCode FROM dbo.[USER] WHERE UserID = @UserID";
+            string query = @"SELECT UserID, FirstName, LastName, Email, Phone, Password, Address, City, PostalCode FROM dbo.[Users] WHERE UserID = @UserID";
 
             User user = null;
 
@@ -95,7 +98,7 @@ namespace backend.Repositories
 
         public bool Add(User user)
         {
-            string query = @"INSERT INTO dbo.[USER] 
+            string query = @"INSERT INTO dbo.[Users] 
                              (FirstName, LastName, Email, Phone, Password, Address, City, PostalCode) 
                              VALUES (@FirstName, @LastName, @Email, @Phone, @Password, @Address, @City, @PostalCode)";
 
@@ -122,12 +125,14 @@ namespace backend.Repositories
             }
             catch (Exception ex)
             {
-                return false;
+                Console.WriteLine("Repository Add Error: " + ex.Message);
+                Console.WriteLine(ex.StackTrace);
+                throw;
             }
         }
         public bool Update(User user)
         {
-            string query = @"UPDATE dbo.[USER] 
+            string query = @"UPDATE dbo.[Users] 
                              SET FirstName = @FirstName,
                              LastName = @LastName,
                              Email = @Email,
@@ -164,7 +169,7 @@ namespace backend.Repositories
 
         public bool Delete(int userId)
         {
-            string query = @"DELETE FROM dbo.[USER] 
+            string query = @"DELETE FROM dbo.[Users] 
                              WHERE UserID = @UserID";
 
             using (SqlConnection myCon = new SqlConnection(_connectionString))

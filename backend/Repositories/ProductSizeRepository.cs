@@ -1,7 +1,6 @@
 ﻿using backend.Models;
 using System.Data;
-using System.Data.SqlClient;
-
+using Microsoft.Data.SqlClient;
 namespace backend.Repositories
 {
     public class ProductSizeRepository : IListRepository<ProductSize>
@@ -12,12 +11,14 @@ namespace backend.Repositories
         public ProductSizeRepository(IConfiguration configuration)
         {
             _configuration = configuration;
-            _connectionString = _configuration.GetConnectionString("UserAppCon");
+            _connectionString = _configuration.GetConnectionString("DefaultConnection")
+                                ?? throw new ArgumentNullException("Connection string not found");
+
         }
 
         public IEnumerable<ProductSize> GetAll()
         {
-            string query = @"SELECT ProductSizeID, Size, Price, Quantity, ProductID FROM dbo.PRODUCT_SIZE";
+            string query = @"SELECT ProductSizeID, Size, Price, Quantity, ProductID FROM dbo.[ProductSizes]";
 
             DataTable table = new DataTable();
             SqlDataReader myReader;
@@ -49,7 +50,7 @@ namespace backend.Repositories
 
         public ProductSize GetObjById(int productSizeId)
         {
-            string query = @"SELECT * FROM dbo.PRODUCT_SIZE WHERE ProductSizeID = @ProductSizeID";
+            string query = @"SELECT * FROM dbo.[ProductSizes] WHERE ProductSizeID = @ProductSizeID";
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
@@ -89,7 +90,7 @@ namespace backend.Repositories
 
         public List<ProductSize> GetById(int productId)
         {
-            string query = @"SELECT * FROM dbo.PRODUCT_SIZE WHERE ProductID = @ProductID";
+            string query = @"SELECT * FROM dbo.[ProductSizes] WHERE ProductID = @ProductID";
 
             List<ProductSize> productSizes = new List<ProductSize>();
 
@@ -128,7 +129,7 @@ namespace backend.Repositories
 
         public bool Add(ProductSize productSize)
         {
-            string query = @"INSERT INTO dbo.PRODUCT_SIZE 
+            string query = @"INSERT INTO dbo.[ProductSizes]
                              (Size, Price, Quantity, ProductID) 
                              VALUES (@Size, @Price, @Quantity, @ProductID)";
 
@@ -156,7 +157,7 @@ namespace backend.Repositories
         }
         public bool Update(ProductSize productSize)
         {
-            string query = @"UPDATE dbo.PRODUCT_SIZE 
+            string query = @"UPDATE dbo.[ProductSizes] 
                             SET Price = @Price, Quantity = @Quantity
                             WHERE ProductSizeID = @ProductSizeID;
                             ";
@@ -178,7 +179,7 @@ namespace backend.Repositories
 
         public bool Delete(int productSizeID)
         {
-            string query = @"DELETE FROM dbo.PRODUCT_SIZE WHERE ProductSizeID = @ProductSizeID";
+            string query = @"DELETE FROM dbo.[ProductSizes] WHERE ProductSizeID = @ProductSizeID";
 
             using (SqlConnection myCon = new SqlConnection(_connectionString))
             {

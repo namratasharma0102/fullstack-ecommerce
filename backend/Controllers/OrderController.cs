@@ -1,10 +1,12 @@
 ﻿using backend.Models;
 using backend.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     [EnableCors("_myAllowSpecificOrigins")]
@@ -38,14 +40,26 @@ namespace backend.Controllers
         [HttpPost]
         public IActionResult Post(Order newOrder)
         {
-            bool added = _orderRepository.Add(newOrder);
-            if (!added)
+            try
             {
-                return BadRequest("Failed to create Order");
+                bool added = _orderRepository.Add(newOrder);
+                if (!added)
+                {
+                    return BadRequest("Failed to create Order");
+                }
+
+                return Ok();
+            }
+            catch(Exception ex)
+            {
+                // Generic fallback
+                Console.WriteLine("General Error: " + ex.Message);
+                Console.WriteLine("StackTrace: " + ex.StackTrace);
+                return BadRequest("Error: " + ex.Message);
             }
 
-            return Ok();
         }
+
 
         [HttpPut("{orderId}")]
         public IActionResult Put(Order updatedOrder)
